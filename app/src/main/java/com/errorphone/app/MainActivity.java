@@ -1,6 +1,8 @@
 package com.errorphone.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -8,6 +10,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.net.Uri;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -72,11 +75,45 @@ public class MainActivity extends Activity {
         root.addView(label("Self-hosted Cloud Android", 13, muted, false));
         root.addView(dpSpace(16));
 
+        root.addView(buildProviderCard());
+        root.addView(dpSpace(12));
         root.addView(buildConnectionCard());
         root.addView(dpSpace(12));
         root.addView(buildScreenCard());
         root.addView(dpSpace(12));
         root.addView(buildKeyboardCard());
+    }
+
+    private LinearLayout buildProviderCard() {
+        LinearLayout cardView = card();
+        cardView.setPadding(dp(14), dp(14), dp(14), dp(14));
+        cardView.addView(label("NO SERVER? USE UGPHONE", 12, muted, true));
+        cardView.addView(dpSpace(8));
+
+        Button openProvider = primaryButton("OPEN UGPHONE");
+        cardView.addView(openProvider);
+        openProvider.setOnClickListener(v -> openUgphone());
+
+        TextView note = label(
+                "Opens the UGPhone app or website. UGPhone runs separately; this app cannot control it without an official API.",
+                12, muted, false);
+        note.setPadding(0, dp(8), 0, 0);
+        cardView.addView(note);
+        return cardView;
+    }
+
+    private void openUgphone() {
+        Intent providerApp = getPackageManager().getLaunchIntentForPackage("com.tykeji.ugphone");
+        try {
+            if (providerApp != null) {
+                startActivity(providerApp);
+            } else {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://ugphone.com/")));
+            }
+        } catch (ActivityNotFoundException error) {
+            statusText.setText("Could not open UGPhone or a web browser");
+            statusText.setTextColor(Color.rgb(255, 107, 107));
+        }
     }
 
     private LinearLayout buildConnectionCard() {
