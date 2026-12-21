@@ -1,18 +1,28 @@
 # ErrorPhone
 
-ErrorPhone is a native Android cloud-device console starter built with Java.
+ErrorPhone is a self-hosted cloud Android controller for Android 11 instances.
+It provides a native Android UI, live screenshots, touch input, text input, and Android key controls.
 
-## Features
-- Polished dark Android interface
-- Server URL validation
-- Connection status feedback
-- Remote-screen placeholder
-- Interactive remote keyboard controls
+## Run the cloud server
 
-## Limitations
-This release is a UI/control starter. A real cloud Android screen requires a separately provisioned Android host and a secure WebRTC or WebSocket streaming/input backend.
-No Germany server, remote stream, or key-injection bridge is included.
+Requirements:
+- Linux host with Docker and the Docker daemon
+- Android 11 support on the host kernel
+- Enough CPU and RAM for each Redroid instance
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+curl http://127.0.0.1:8080/api/status
+```
+
+Set `API_TOKEN` in `.env`, then enter the server URL and the same token in the app.
+The server starts Android instances with Redroid and removes them when stopped.
+
+The number of simultaneous phones is controlled by `MAX_SESSIONS`; it is not unlimited.
+It is limited by CPU, RAM, storage, bandwidth, Docker host capacity, and licensing rules.
 
 ## Build APK
-Push to `main` or run **Build ErrorPhone APK** from the Actions tab.
-Download the `ErrorPhone-debug-apk` artifact after the workflow completes.
+
+Push to `main` or run **Build ErrorPhone APK** in GitHub Actions.
+Download `ErrorPhone-debug-apk` from the completed workflow artifacts.

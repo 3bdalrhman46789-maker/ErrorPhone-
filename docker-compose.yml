@@ -1,0 +1,16 @@
+services:
+  errorphone:
+    build:
+      context: ./server
+    restart: unless-stopped
+    network_mode: host
+    privileged: false
+    environment:
+      - PORT=8080
+      - API_TOKEN=${API_TOKEN:-change-this-token}
+      - MAX_SESSIONS=${MAX_SESSIONS:-10}
+      - PHONE_MEMORY=${PHONE_MEMORY:-2g}
+      - PHONE_CPUS=${PHONE_CPUS:-1}
+      - REDROID_IMAGE=${REDROID_IMAGE:-redroid/redroid:11.0.0-latest}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
