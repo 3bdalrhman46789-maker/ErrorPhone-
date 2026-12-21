@@ -8,6 +8,7 @@ const port = Number(process.env.PORT || 8080);
 const apiToken = process.env.API_TOKEN || "change-this-token";
 const maxSessions = Number(process.env.MAX_SESSIONS || 10);
 const sessions = new Map();
+const startedAt = Date.now();
 
 function json(response, status, value) {
   response.writeHead(status, {
@@ -81,9 +82,13 @@ async function createSession() {
     throw new Error("Android instance did not become ready");
   }
 
-  const session = { id, name, adbEndpoint, createdAt: Date.now() };
+  const session = { id, name, adbEndpoint, createdAt: Date.now(), lastActiveAt: Date.now() };
   sessions.set(id, session);
   return session;
+}
+
+async function touchSession(session) {
+  session.lastActiveAt = Date.now();
 }
 
 async function stopSession(id) {
@@ -118,7 +123,8 @@ const server = http.createServer(async (request, response) => {
     return json(response, 200, {
       status: "ok",
       activeSessions: sessions.size,
-      maxSessions
+      maxSessions,
+      uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000)
     });
   }
 
@@ -141,6 +147,8 @@ const server = http.createServer(async (request, response) => {
   const action = match[2] || "";
 
   try {
+    await touchSession(session);
+
     if (action === "/screen" && request.method === "GET") {
       const result = await adbExec(session, ["exec-out", "screencap", "-p"]);
       response.writeHead(200, {
@@ -181,6 +189,44 @@ const server = http.createServer(async (request, response) => {
       const text = String(body.text || "");
       await run(["adb", "-s", session.adbEndpoint, "shell", "input", "text", text], 5000);
       return json(response, 200, { ok: true });
+    }
+
+    if (action === "/launch" && request.method === "POST") {
+      const body = await readBody(request);
+      const packageName = String(body.package || "").trim();
+      if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(packageName)) {
+        return json(response, 400, { error: "A valid Android package name is required" });
+      }
+      await run(["adb", "-s", session.adbEndpoint, "shell", "monkey",
+        "-p", packageName, "-c", "android.intent.category.LAUNCHER", "1"], 10000);
+      return json(response, 200, { ok: true, package: packageName });
+    }
+
+    if (action === "/install" && request.method === "POST") {
+      const body = await readBody(request);
+      const apkUrl = String(body.url || "").trim();
+      if (!/^https?:\/\//i.test(apkUrl)) {
+        return json(response, 400, { error: "An http(s) APK URL is required" });
+      }
+      const apkPath = `/tmp/errorphone-${session.id}.apk`;
+      try {
+        await run(["curl", "-fsSL", "--retry", "3", "-o", apkPath, apkUrl], 120000);
+        await run(["adb", "-s", session.adbEndpoint, "install", "-r", apkPath], 120000);
+      } finally {
+        await run(["rm", "-f", apkPath], 10000).catch(() => {});
+      }
+      return json(response, 200, { ok: true });
+    }
+
+    if (action === "/apps" && request.method === "GET") {
+      const result = await run([
+        "adb", "-s", session.adbEndpoint, "shell",
+        "pm", "list", "packages", "-3"
+      ], 10000);
+      const apps = result.split("\n")
+        .map(line => line.replace(/^package:/, "").trim())
+        .filter(Boolean);
+      return json(response, 200, { apps });
     }
 
     if (action === "" && request.method === "DELETE") {

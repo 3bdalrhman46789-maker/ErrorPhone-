@@ -1,9 +1,11 @@
 # ErrorPhone
 
 ErrorPhone is a self-hosted cloud Android controller for Android 11 instances.
-It provides a native Android UI, live screenshots, touch input, text input, and Android key controls.
-If you do not have a server, the app includes a shortcut to open the UGPhone app or website.
-UGPhone runs separately; controlling it inside ErrorPhone requires an official UGPhone API.
+It provides a native Android UI, live screenshots, touch input, text input,
+Android key controls, package launching, and direct APK installation.
+
+The app automatically starts a cloud phone when opened after connection details are
+configured. Sessions have no idle shutdown timer and remain active until stopped.
 
 ## Run the cloud server
 
