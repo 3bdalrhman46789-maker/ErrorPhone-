@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
         cardView.setPadding(dp(14), dp(14), dp(14), dp(14));
 
         LinearLayout header = new LinearLayout(this);
-        header.setOrientation(HORIZONTAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView heading = label("REMOTE SCREEN", 12, muted, true);
@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
 
     private void addKeyRow(LinearLayout keyboard, String... labels) {
         LinearLayout row = new LinearLayout(this);
-        row.setOrientation(HORIZONTAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
         for (String label : labels) {
             Button button = new Button(this);
             button.setText(label);
